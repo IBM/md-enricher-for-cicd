@@ -20,7 +20,7 @@ def pushUpdatedLogFile(details, log):
     def checkout():
         log.info('Checking out branch: ' + details["log_branch"])
         os.chdir(details["output_dir"] + '/' + details["log_branch"])
-        subprocessOutput = subprocess.Popen('git checkout -b ' + details["log_branch"] + ' --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+        subprocessOutput = subprocess.Popen(['git', 'checkout', '-b', details["log_branch"], '--quiet'], stdout=PIPE, stderr=STDOUT)
         exitCode = parseSubprocessOutput(subprocessOutput, log)
         if exitCode > 0:
             addToErrors('The logs branch could not be checked out.', 'logs', '', details, log, 'post-build', '', '')
@@ -28,11 +28,12 @@ def pushUpdatedLogFile(details, log):
             log.info('Cleaning up unneeded files in the ' + details["source_github_branch"] + ' branch to become the ' + details["log_branch"] + ' branch.')
 
     def clone(branch):
-        subprocessOutput = subprocess.Popen('git clone --single-branch --depth 1 -b ' + branch +
-                                            " https://" + details["token"] + '@' +
-                                            details["source_github_domain"] + '/' + details["source_github_org"] + '/' +
-                                            details["source_github_repo"] + ".git " + details["output_dir"] + '/' +
-                                            details["log_branch"] + ' --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+        repoUrl = ("https://" + details["token"] + '@' +
+                   details["source_github_domain"] + '/' + details["source_github_org"] + '/' +
+                   details["source_github_repo"] + ".git")
+        targetDir = details["output_dir"] + '/' + details["log_branch"]
+        subprocessOutput = subprocess.Popen(['git', 'clone', '--single-branch', '--depth', '1', '-b', branch,
+                                             repoUrl, targetDir, '--quiet'], stdout=PIPE, stderr=STDOUT)
         exitCode = parseSubprocessOutput(subprocessOutput, log)
         if exitCode > 0:
             log.info('The ' + branch + ' branch could not be cloned.')
@@ -184,33 +185,32 @@ def pushUpdatedLogFile(details, log):
 
             # Push up the log branch changes
             os.chdir(details["output_dir"] + '/' + details["log_branch"])
-            subprocessOutput = subprocess.Popen('git add --all', shell=True, stdout=PIPE, stderr=STDOUT)
+            subprocessOutput = subprocess.Popen(['git', 'add', '--all'], stdout=PIPE, stderr=STDOUT)
             exitCode = parseSubprocessOutput(subprocessOutput, log)
-            gitCommitCommand = 'git commit -m "'
-            gitCommitCommand = gitCommitCommand + '[ci skip]'
+            gitCommitSummary = '[ci skip]'
             if not details["build_number"] is None:
-                gitCommitCommand = gitCommitCommand + ' Build ' + details["build_number"]
+                gitCommitSummary = gitCommitSummary + ' Build ' + details["build_number"]
+            gitCommitSummary = gitCommitSummary + contains + ' - ' + details["current_commit_summary"]
             try:
-                subprocessOutput = subprocess.Popen(gitCommitCommand + contains +
-                                                    ' - ' + details["current_commit_summary"] + '" --quiet', shell=True,
+                subprocessOutput = subprocess.Popen(['git', 'commit', '-m', gitCommitSummary, '--quiet'],
                                                     stdout=PIPE, stderr=STDOUT)
                 exitCode = parseSubprocessOutput(subprocessOutput, log)
             except Exception:
                 pass
             try:
                 log.info('Pushing changed log files.')
-                subprocessOutput = subprocess.Popen('git push  --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                subprocessOutput = subprocess.Popen(['git', 'push', '--quiet'], stdout=PIPE, stderr=STDOUT)
                 exitCode = parseSubprocessOutput(subprocessOutput, log)
             except Exception:
-                subprocessOutput = subprocess.Popen('git pull', shell=True, stdout=PIPE, stderr=STDOUT)
+                subprocessOutput = subprocess.Popen(['git', 'pull'], stdout=PIPE, stderr=STDOUT)
                 exitCode = parseSubprocessOutput(subprocessOutput, log)
-                subprocessOutput = subprocess.Popen('git push  --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                subprocessOutput = subprocess.Popen(['git', 'push', '--quiet'], stdout=PIPE, stderr=STDOUT)
                 exitCode = parseSubprocessOutput(subprocessOutput, log)
             if exitCode > 0:
                 try:
                     log.info('Setting upstream origin ' + details["log_branch"] + '.')
-                    subprocessOutput = subprocess.Popen('git push --set-upstream origin ' + details["log_branch"] +
-                                                        ' --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                    subprocessOutput = subprocess.Popen(['git', 'push', '--set-upstream', 'origin', details["log_branch"],
+                                                        '--quiet'], stdout=PIPE, stderr=STDOUT)
                     exitCode = parseSubprocessOutput(subprocessOutput, log)
                 except Exception as e:
                     pushErrors(details, e, log)
@@ -220,8 +220,7 @@ def pushUpdatedLogFile(details, log):
             else:
 
                 try:
-                    logBranchCommitBytes = subprocess.check_output('git rev-parse origin/' +
-                                                                   details["log_branch"], shell=True)
+                    logBranchCommitBytes = subprocess.check_output(['git', 'rev-parse', 'origin/' + details["log_branch"]])
                     logBranchCommit = logBranchCommitBytes.decode("utf-8")
                     logBranchCommit = logBranchCommit.replace('\n', '')
                     log.info('View the logs: https://' + details["source_github_domain"] + '/' + details["source_github_org"] +

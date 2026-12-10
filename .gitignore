@@ -1,14 +1,28 @@
+# Secrets
+.env
+.env.*
+env.sh
+*.pem
+*.key
+*.crt
+
+# Logs & build
 *.log
 __pycache__
 .DS_Store
 *.egg-info
 ~$*.*
 .coverage
+htmlcov/
+pytest-coverage/
 example-output
 build/*
+dist/*
 example/output
 docs-output
 .mypy_cache
 .pytest_cache
 tests/local.sh
 tests/output/*
+
+.venv/

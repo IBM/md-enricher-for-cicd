@@ -6,19 +6,19 @@ def createTestTopicContents(topicContents, file_name):
     codephraseErrors = 0
     htmlCodeErrors = 0
 
-    htmlComments1 = re.findall('<!--.*?-->', topicContents)  # inline comments
+    htmlComments1 = re.findall('<!--.*?--!?>', topicContents)  # inline comments
     for removedSection in htmlComments1:
         topicContents = topicContents.replace(removedSection, '')
 
-    htmlComments2 = re.findall('<!--.*?-->', topicContents, flags=re.DOTALL)
+    htmlComments2 = re.findall('<!--.*?--!?>', topicContents, flags=re.DOTALL)
     for removedSection in htmlComments2:
         topicContents = topicContents.replace(removedSection, '')
 
-    htmlComments3 = re.findall('<!--.*-->', topicContents)  # inline comments
+    htmlComments3 = re.findall('<!--.*--!?>', topicContents)  # inline comments
     for removedSection in htmlComments3:
         topicContents = topicContents.replace(removedSection, '')
 
-    htmlComments4 = re.findall('<!--.*-->', topicContents, flags=re.DOTALL)
+    htmlComments4 = re.findall('<!--.*--!?>', topicContents, flags=re.DOTALL)
     for removedSection in htmlComments4:
         topicContents = topicContents.replace(removedSection, '')
 

@@ -88,16 +88,15 @@ def sitemapOLD(self, details, topicContents):
                     tocFilenameNoStartingSlash = tocFilenameNoSpaces[1:]
                     repoName, backhalf = tocFilenameNoStartingSlash.split('/', 1)
 
-                    subprocessOutput = subprocess.Popen('git clone --depth 1 -b ' + self.location_github_branch + ' https://' +
-                                                        details["token"] + '@' + self.location_github_domain + '/' +
-                                                        cloudDocsOrg + '/' + repoName + ' ' + workingDir + '/sitemap-temp/' + repoName + ' --quiet',
-                                                        shell=True, stdout=PIPE, stderr=STDOUT)
+                    repoUrl1 = 'https://' + details["token"] + '@' + self.location_github_domain + '/' + cloudDocsOrg + '/' + repoName
+                    targetDir1 = workingDir + '/sitemap-temp/' + repoName
+                    subprocessOutput = subprocess.Popen(['git', 'clone', '--depth', '1', '-b', self.location_github_branch,
+                                                         repoUrl1, targetDir1, '--quiet'], stdout=PIPE, stderr=STDOUT)
                     exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                     if not os.path.isdir(workingDir + '/sitemap-temp/' + repoName):
-                        subprocessOutput = subprocess.Popen('git clone --depth 1 -b ' + self.location_github_branch + ' https://' +
-                                                            self.username + ':' + details["token"] + '@' + self.location_github_domain + '/' +
-                                                            cloudDocsOrg + '/' + repoName + ' ' + workingDir + '/sitemap-temp/' + repoName + ' --quiet',
-                                                            shell=True, stdout=PIPE, stderr=STDOUT)
+                        repoUrl2 = 'https://' + self.username + ':' + details["token"] + '@' + self.location_github_domain + '/' + cloudDocsOrg + '/' + repoName
+                        subprocessOutput = subprocess.Popen(['git', 'clone', '--depth', '1', '-b', self.location_github_branch,
+                                                             repoUrl2, targetDir1, '--quiet'], stdout=PIPE, stderr=STDOUT)
                         exitCode = parseSubprocessOutput(subprocessOutput, self.log)
 
                 # If it's a relative link to a file in another repo, clone that repo
@@ -124,10 +123,12 @@ def sitemapOLD(self, details, topicContents):
                                                              topicID + '.md?ref=' + self.location_github_branch,
                                                              auth=(details["username"], details["token"]))
                             if not fileSourceGet.status_code == 200:
-                                subprocessOutput = subprocess.Popen('git clone --depth 1 -b ' + self.location_github_branch +
-                                                                    ' https://' + details["token"] + '@' +
-                                                                    self.location_github_domain + '/' + self.location_github_org + '/' +
-                                                                    repoName + ' ' + workingDir + '/sitemap-temp/' + repoName + ' --quiet', shell=True,
+                                repoUrl3 = ('https://' + details["token"] + '@' +
+                                            self.location_github_domain + '/' + self.location_github_org + '/' +
+                                            repoName)
+                                targetDir3 = workingDir + '/sitemap-temp/' + repoName
+                                subprocessOutput = subprocess.Popen(['git', 'clone', '--depth', '1', '-b', self.location_github_branch,
+                                                                     repoUrl3, targetDir3, '--quiet'],
                                                                     stdout=PIPE, stderr=STDOUT)
                                 exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                                 if exitCode > 0:

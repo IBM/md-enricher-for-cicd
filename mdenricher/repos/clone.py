@@ -63,12 +63,12 @@ def clone(self, details):
                                '/' + self.location_github_repo + ".git, " + BRANCH_TO_CLONE)
 
                 # Clone the repo
-                subprocessOutput = subprocess.Popen('git clone --single-branch --depth 1 -b ' +
-                                                    BRANCH_TO_CLONE + " https://" +
+                subprocessOutput = subprocess.Popen(['git', 'clone', '--single-branch', '--depth', '1', '-b',
+                                                    BRANCH_TO_CLONE, "https://" +
                                                     str(details["token"]) + '@' +
                                                     self.location_github_domain + '/' + self.location_github_org + '/' +
-                                                    self.location_github_repo + ".git " + self.location_dir + ' --quiet',
-                                                    shell=True, stdout=PIPE, stderr=STDOUT)
+                                                    self.location_github_repo + ".git", self.location_dir, '--quiet'],
+                                                    stdout=PIPE, stderr=STDOUT)
                 exitCode = parseSubprocessOutput(subprocessOutput, self.log)
 
                 if exitCode > 0:
@@ -90,12 +90,12 @@ def clone(self, details):
 
             try:
                 # Try again to clone the repo
-                subprocessOutput = subprocess.Popen('git clone --single-branch --depth 1 -b ' +
-                                                    BRANCH_TO_CLONE + " https://" +
+                subprocessOutput = subprocess.Popen(['git', 'clone', '--single-branch', '--depth', '1', '-b',
+                                                    BRANCH_TO_CLONE, "https://" +
                                                     str(details["token"]) + '@' +
                                                     self.location_github_domain + '/' + self.location_github_org + '/' +
-                                                    self.location_github_repo + ".git " + self.location_dir + ' --quiet',
-                                                    shell=True, stdout=PIPE, stderr=STDOUT)
+                                                    self.location_github_repo + ".git", self.location_dir, '--quiet'],
+                                                    stdout=PIPE, stderr=STDOUT)
                 exitCode = parseSubprocessOutput(subprocessOutput, self.log)
 
             except Exception:
@@ -144,7 +144,7 @@ def clone(self, details):
                             if ((self.location_github_repo in directory) and (self.GITHUB_ORG in directory)):
                                 os.rename(directory, self.location_dir)
                                 self.log.debug('Changed ' + directory + ' to ' + self.location_dir)
-                        subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' init', shell=True, stdout=PIPE, stderr=STDOUT)
+                        subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'init'], stdout=PIPE, stderr=STDOUT)
                         exitCode = parseSubprocessOutput(subprocessOutput, self.log)
             else:
                 self.log.debug(self.location_github_repo + ', ' + BRANCH_TO_CLONE + ' branch cloned.')
@@ -174,7 +174,7 @@ def clone(self, details):
         self.log.debug('Getting branches from the CLI')
         try:
             # If the clone happens without auth, then this command won't work.
-            branchResponse = subprocess.check_output(['git ls-remote --heads --quiet'], stderr=subprocess.STDOUT, shell=True)
+            branchResponse = subprocess.check_output(['git', 'ls-remote', '--heads', '--quiet'], stderr=subprocess.STDOUT)
             branchResponseDecoded = branchResponse.decode("utf-8")
             if '\n' in branchResponseDecoded:
                 branchesList = branchResponseDecoded.split('\n')
@@ -251,8 +251,8 @@ def clone(self, details):
                     exitBuild(details, self.log)
             os.chdir(self.location_dir)
             self.log.debug('Checking out branch: ' + self.location_github_branch_pr)
-            subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' checkout -b ' +
-                                                self.location_github_branch_pr + ' --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+            subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'checkout', '-b',
+                                                self.location_github_branch_pr, '--quiet'], stdout=PIPE, stderr=STDOUT)
             exitCode = parseSubprocessOutput(subprocessOutput, self.log)
             if exitCode > 0:
                 addToErrors('The ' + self.location_github_branch_pr + ' branch could not be checked out.',
@@ -277,8 +277,8 @@ def clone(self, details):
         cloneBranch(LOCATION_DEFAULT_BRANCH_CLONE, details)
         os.chdir(self.location_dir)
         self.log.debug('Checking out branch: ' + self.location_github_branch)
-        subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' checkout -b ' +
-                                            self.location_github_branch + ' --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+        subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'checkout', '-b',
+                                            self.location_github_branch, '--quiet'], stdout=PIPE, stderr=STDOUT)
         exitCode = parseSubprocessOutput(subprocessOutput, self.log)
         if exitCode > 0:
             addToErrors('The branch could not be checked out.', 'clone', '', details, self.log, self.location_name, '', '')

@@ -33,7 +33,7 @@ def removeUneededFiles(self, details):
                            '/CODEOWNERS', '/conref.md',
                            '/ignoreLinks.txt', '/glossary/glossary.json', 'Jenkinsfile', '/keyref.yaml',
                            '/landing.json', '/readme.md', '/README.md', '/toc.yaml', '/user-mapping.json']
-        ignoredFolderList = ['/.github/', '/_include-segments/']
+        ignoredFolderList = ['/.github/', '/.bob/', '/_include-segments/']
 
         if not self.location_tag_processing == "on":
             ignoredFileList.append(details["featureFlagFile"])

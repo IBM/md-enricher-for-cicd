@@ -1,7 +1,7 @@
 <!--
-# Copyright 2022, 2025 IBM Inc. All rights reserved
+# Copyright 2022, 2026 IBM Inc. All rights reserved
 # SPDX-License-Identifier: Apache2.0
-# Last updated: 2025-12-17
+# Last updated: 2026-12-10
 -->
 
 # Images
@@ -13,7 +13,7 @@ As with all markdown content, adding images to your content is a two-step proces
 
 The Markdown Enricher handles image delivery based on the following circumstances:
 * If the image is referenced in a markdown file in a downstream location, then that image is pushed to the downstream location.
-* By default, these image output files are handled: `.gif, .jpg, .jpeg, .mp4, .png, .svg`.
-* By default, image source files with the extensions `.ai`, `.drawio`, `.psd`, or `.sketch` are not pushed downstream. If they do exist already downstream, they are removed automatically.
+* By default, these image output files are handled: `.bmp, .BMP, .gif, .GIF, .jpg, .JPG, .jpeg, .JPEG, .mp4, .MP4, .png, .PNG, .svg, .SVG`.
+* By default, image source files with the extensions `.ai, .AI, .drawio, .eps, .psd, .PSD, .sketch` are not pushed downstream. If they do exist already downstream, they are removed automatically.
 
 > **Note**: With the default values for `img_output_filetypes` and `img_src_filetypes`, SVG files are considered image output files, even though they can be edited and exported as other file types.

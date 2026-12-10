@@ -49,7 +49,7 @@ def pushUpdatedFiles(self, details):
         # It could be that changes are made to staging content and not prod.
 
         try:
-            status_bytes = subprocess.check_output('git -C ' + self.location_dir + ' status --short', shell=True)
+            status_bytes = subprocess.check_output(['git', '-C', self.location_dir, 'status', '--short'])
             status = status_bytes.decode("utf-8")
         except Exception as statusException:
             self.log.debug('WARNING: git status command could not be completed.')
@@ -57,9 +57,9 @@ def pushUpdatedFiles(self, details):
             status = 'None'
 
         try:
-            os.system("git config --global user.name \"" + details["username"] + "\"")
+            subprocess.run(["git", "config", "--global", "user.name", details["username"]], check=False)
             if '@' in details["username"]:
-                os.system("git config --global user.email \"" + details["username"] + "\"")
+                subprocess.run(["git", "config", "--global", "user.email", details["username"]], check=False)
         except Exception:
             pass
 
@@ -67,7 +67,7 @@ def pushUpdatedFiles(self, details):
 
             # Check if the branch has been pushed before or not
             try:
-                branches_bytes = subprocess.check_output('git -C ' + self.location_dir + ' branch -r', shell=True)
+                branches_bytes = subprocess.check_output(['git', '-C', self.location_dir, 'branch', '-r'])
                 branches = branches_bytes.decode("utf-8")
             except Exception as statusException:
                 self.log.debug('WARNING: git branch command could not be completed.')
@@ -81,21 +81,21 @@ def pushUpdatedFiles(self, details):
                     self.log.error('Changes are not being pushed for ' + self.location_name + ' because content errors exist.')
                 else:
                     # Otherwise, push the new branch
-                    self.log.debug('Pushing new branch ' + self.location_github_branch_push + ' to repo.')
+                    self.log.debug('Pushing new branch ' + str(self.location_github_branch_push) + ' to repo.')
                     try:
-                        subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' push origin -u ' +
-                                                            self.location_github_branch_push + '  --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                        subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'push', 'origin', '-u',
+                                                            str(self.location_github_branch_push), '--quiet'], stdout=PIPE, stderr=STDOUT)
                         self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                     except Exception as e:
                         self.log.error(e)
-                        addToErrors('The new branch ' + self.location_github_branch_push + ' could not be pushed to the repo.',
+                        addToErrors('The new branch ' + str(self.location_github_branch_push) + ' could not be pushed to the repo.',
                                     self.location_name, '', details, self.log, 'post-build', '', '')
                     else:
-                        self.log.debug('New branch ' + self.location_github_branch_push + ' pushed to repo.')
+                        self.log.debug('New branch ' + str(self.location_github_branch_push) + ' pushed to repo.')
                         time.sleep(5)
                         self.log.debug(subprocessOutput)
                         try:
-                            status_bytes = subprocess.check_output('git -C ' + self.location_dir + ' status --short', shell=True)
+                            status_bytes = subprocess.check_output(['git', '-C', self.location_dir, 'status', '--short'])
                             status = status_bytes.decode("utf-8")
                         except Exception:
                             status = ''
@@ -109,7 +109,7 @@ def pushUpdatedFiles(self, details):
 
             try:
                 self.log.debug('Adding all files to be committed.')
-                subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' add --all', shell=True, stdout=PIPE, stderr=STDOUT)
+                subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'add', '--all'], stdout=PIPE, stderr=STDOUT)
                 self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
             except Exception as gitException:
                 startTime = time.time()
@@ -204,15 +204,15 @@ def pushUpdatedFiles(self, details):
             else:
                 startTime = time.time()
                 LOCATION_COMMIT_SUMMARY = locationCommitSummary(self, details)
-                status_bytes = subprocess.check_output('git -C ' + self.location_dir + ' status --short', shell=True)
+                status_bytes = subprocess.check_output(['git', '-C', self.location_dir, 'status', '--short'])
                 status = status_bytes.decode("utf-8")
                 if ('nothing to commit' in status.lower()) or (status == '\n') or (status == ''):
                     self.log.debug('Nothing to commit to ' + self.location_name + '.')
                 else:
                     try:
                         self.log.debug('Committing the changes.')
-                        subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' commit -m "' +
-                                                            LOCATION_COMMIT_SUMMARY + '" --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                        subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'commit', '-m',
+                                                            LOCATION_COMMIT_SUMMARY, '--quiet'], stdout=PIPE, stderr=STDOUT)
                         self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                     except Exception:
                         self.log.debug('Nothing to commit.')
@@ -224,23 +224,23 @@ def pushUpdatedFiles(self, details):
                         else:
                             try:
                                 self.log.debug('Merging the commit.')
-                                subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' merge --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                                subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'merge', '--quiet'], stdout=PIPE, stderr=STDOUT)
                                 self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                             except Exception:
-                                subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' merge ' + str(self.location_github_branch_push) +
-                                                                    ' --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                                subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'merge', str(self.location_github_branch_push),
+                                                                    '--quiet'], stdout=PIPE, stderr=STDOUT)
                                 self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                                 self.log.debug('Merging the commit with branch: ' + str(self.location_github_branch_push) + '.')
 
                             try:
                                 self.log.debug('Pushing changed files.')
-                                subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' push --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                                subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'push', '--quiet'], stdout=PIPE, stderr=STDOUT)
                                 self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                             except Exception:
                                 try:
-                                    subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' push --set-upstream origin ' +
-                                                                        str(self.location_github_branch_push) +
-                                                                        ' --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                                    subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'push', '--set-upstream', 'origin',
+                                                                        str(self.location_github_branch_push),
+                                                                        '--quiet'], stdout=PIPE, stderr=STDOUT)
                                     self.log.debug('Setting upstream origin ' + str(self.location_github_branch_push) + '.')
                                     self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                                 except Exception as e:
@@ -250,15 +250,15 @@ def pushUpdatedFiles(self, details):
                             else:
                                 try:
                                     if self.exitCode == 128:
-                                        subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' push origin HEAD:' +
-                                                                            str(self.location_github_branch_push) +
-                                                                            '  --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                                        subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'push', 'origin', 'HEAD:' +
+                                                                            str(self.location_github_branch_push),
+                                                                            '--quiet'], stdout=PIPE, stderr=STDOUT)
                                         self.log.debug('Pushing with origin HEAD:' + str(self.location_github_branch_push) + '.')
                                         self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                                     if self.exitCode > 0:
-                                        subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' push origin ' +
-                                                                            str(self.location_github_branch_push) +
-                                                                            '  --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                                        subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'push', 'origin',
+                                                                            str(self.location_github_branch_push),
+                                                                            '--quiet'], stdout=PIPE, stderr=STDOUT)
                                         self.log.debug('Pushing with upstream origin ' + str(self.location_github_branch_push) + '.')
                                         self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
 
@@ -266,18 +266,18 @@ def pushUpdatedFiles(self, details):
                                     self.log.error(e)
 
                                     try:
-                                        subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' push origin ' +
-                                                                            str(self.location_github_branch_push) +
-                                                                            '  --quiet', shell=True, stdout=PIPE, stderr=STDOUT)
+                                        subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'push', 'origin',
+                                                                            str(self.location_github_branch_push),
+                                                                            '--quiet'], stdout=PIPE, stderr=STDOUT)
                                         self.log.debug('Try 2: Pushing with upstream origin ' + str(self.location_github_branch_push) + '.')
                                         self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                                     except Exception:
                                         self.log.debug('Push failed. Waiting 5 seconds and trying again.')
                                         time.sleep(5)
                                         try:
-                                            subprocessOutput = subprocess.Popen('git -C ' + self.location_dir + ' push origin ' +
-                                                                                str(self.location_github_branch_push) +
-                                                                                ' --quiet', shell=True, stdout=PIPE,
+                                            subprocessOutput = subprocess.Popen(['git', '-C', self.location_dir, 'push', 'origin',
+                                                                                str(self.location_github_branch_push),
+                                                                                '--quiet'], stdout=PIPE,
                                                                                 stderr=STDOUT)
                                             self.log.debug('Try 3: Pushing with upstream origin ' + str(self.location_github_branch_push) + '.')
                                             self.exitCode = parseSubprocessOutput(subprocessOutput, self.log)

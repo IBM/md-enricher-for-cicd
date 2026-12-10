@@ -1,7 +1,7 @@
 <!--
-# Copyright 2022, 2025 IBM Inc. All rights reserved
+# Copyright 2022, 2026 IBM Inc. All rights reserved
 # SPDX-License-Identifier: Apache2.0
-# Last updated: 2025-12-17
+# Last updated: 2026-12-10
 -->
 
 # Supported file types
@@ -14,12 +14,12 @@ By default, these are the supported file types the Markdown Enricher can handle.
 
 Supported image output file types:
 ```
-.gif, .GIF, .jpg, .JPG, .jpeg, .JPEG, .mp4, .MP4, .png, .PNG, .svg, .SVG
+.bmp, .BMP, .gif, .GIF, .jpg, .JPG, .jpeg, .JPEG, .mp4, .MP4, .png, .PNG, .svg, .SVG
 ```
 
 Supported image source file types:
 ```
-.ai, .AI, .drawio, .psd, .PSD, .sketch, .svg, .SVG
+.ai, .AI, .drawio, .eps, .psd, .PSD, .sketch
 ```
 
 

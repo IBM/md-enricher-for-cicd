@@ -2,6 +2,38 @@
 
 Notable changes to this project are documented in this file.
 
+## Version 1.3.2.7.20261210
+
+- Code quality fixes and test configuration improvements.
+- Updated maintainers and package metadata.
+- Documentation updates.
+
+## Version 1.3.2.6.20261209
+
+- IBM Cloud Docs CI/CD build updates.
+
+## Version 1.3.2.5.20261113
+
+- Hardened subprocess execution and parameter handling for Git operations.
+
+## Version 1.3.2.4.20260904
+
+- Add `.bob` to list of ignored folders.
+- Update maintainers.
+
+## Version 1.3.2.3.20251219
+
+- Documentation updates.
+
+## Version 1.3.2.2.20251219
+
+- IBM Cloud Docs CI/CD build updates.
+
+## Version 1.3.2.1.20251219
+
+- IBM Cloud Docs CI/CD build updates.
+
+
 ## Version 1.3.2.0.20251217
 
 - Added warning check for merge conflict text.
@@ -28,7 +60,7 @@ Notable changes to this project are documented in this file.
 ## Version 1.3.1.0.202501105
 
 - Added `qna` key removal from markdown metadata.
-- Allowed tags in the format `<qna:ID>` to remain in downstream output. 
+- Allowed tags in the format `<qna:ID>` to remain in downstream output.
 - Removed extra error logs from console.
 - Bug fix: `--rebuild_all_files` does not rebuild all files.
 
@@ -532,7 +564,7 @@ No changes were made to warrant a new release this month.
 
 ## Version 1.0.2, released 01 March 2023
 
-<dl>  
+<dl>
   <dt>Added <code>--cleanup_flags_and_content</code> and <code>--cleanup_flags_not_content</code> options</dt>
   <dd>Use the <a href="docs/feature-flags.md#Cleaning-up-outdated-feature-flags"><code>--cleanup_flags_and_content</code> and <code>--cleanup_flags_not_content</code></a> options with the start command to remove feature flags and, optionally, the content within the flags from a local clone of source files.</dd>
   <dt>Added marked-it keyref validation for in-repo keyref.yaml files</dt>
@@ -541,7 +573,7 @@ No changes were made to warrant a new release this month.
   <dd>Related to images being stored in places other than the <code>images</code> directory in the root of the repository.</dd>
   <dt>Bug fix: Clone error</dt>
   <dd>Added an exit when a clone fails for a downstream location.</dd>
-  
+
 </dl>
 
 ## Version 1.0.1, released 01 February 2023
@@ -556,5 +588,3 @@ No changes were made to warrant a new release this month.
 ##  Version 1.0.0, released 14 December 2022
 
 Initial release
-
-
