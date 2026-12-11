@@ -268,11 +268,10 @@ def sitemapYML(self, details, topicContents):
                 # 0: http, 1: nothing, 2: domain, 3: org, 4: repo
                 if (not os.path.isdir(self.location_dir + '/includes/' + tempRepo[4])):
                     self.log.debug('Cloning ' + tempRepo[4] + ' to resolve sitemap content.')
-                    subprocessOutput = subprocess.Popen('git clone --depth 1 -b ' + self.location_github_branch + ' https://' +
-                                                        details["token"] + '@' +
-                                                        tempRepo[2] + '/' + tempRepo[3] + '/' + tempRepo[4] + ' ' +
-                                                        self.location_dir + '/includes/' + tempRepo[4] + ' --quiet',
-                                                        shell=True, stdout=PIPE, stderr=STDOUT)
+                    repoUrl = 'https://' + details["token"] + '@' + tempRepo[2] + '/' + tempRepo[3] + '/' + tempRepo[4]
+                    targetDir = self.location_dir + '/includes/' + tempRepo[4]
+                    subprocessOutput = subprocess.Popen(['git', 'clone', '--depth', '1', '-b', self.location_github_branch,
+                                                         repoUrl, targetDir, '--quiet'], stdout=PIPE, stderr=STDOUT)
                     exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                     if exitCode > 0:
                         addToErrors('The repo could not be cloned to resolve the sitemap: ' + tempRepo[4],

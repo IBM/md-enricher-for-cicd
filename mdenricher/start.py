@@ -5,7 +5,7 @@
 
 def start():
 
-    versionNumber = '1.3.2.0.20251217'
+    versionNumber = '1.3.2.7.20261210'
 
     # Process the command-line options
 

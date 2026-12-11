@@ -24,7 +24,7 @@ def config(log, details, locations_config):
         # If the clone happens without auth, then this command won't work.
         os.chdir(details['source_dir'])
         branches = []
-        branchResponse = subprocess.check_output(['git ls-remote --heads --quiet'], stderr=subprocess.STDOUT, shell=True)
+        branchResponse = subprocess.check_output(['git', 'ls-remote', '--heads', '--quiet'], stderr=subprocess.STDOUT)
         branchResponseDecoded = branchResponse.decode("utf-8")
         if '\n' in branchResponseDecoded:
             branchesList = branchResponseDecoded.split('\n')

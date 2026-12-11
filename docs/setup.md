@@ -1,7 +1,7 @@
 <!--
-# Copyright 2022, 2025 IBM Inc. All rights reserved
+# Copyright 2022, 2026 IBM Inc. All rights reserved
 # SPDX-License-Identifier: Apache2.0
-# Last updated: 2025-12-17
+# Last updated: 2026-12-10
 -->
 
 
@@ -174,15 +174,15 @@ mdenricher --help
 There are two options for Slack configuration. If you choose to have the Markdown Enricher issue Slack posts, the user names as displayed in Github Enterprise are included in the post to help identify which errors or warnings were included in whose content.
 
 ### Slack webhooks
-Create a Slack channel and webhook so errors can be posted for you. 
-1. Create a Slack channel. 
-1. Create an incoming webhook in the Slack app. 
+Create a Slack channel and webhook so errors can be posted for you.
+1. Create a Slack channel.
+1. Create an incoming webhook in the Slack app.
 1. In the environment variables, add the `SLACK_WEBHOOK` environment variable.
 1. In the `mdenricher` command, add `--slack_webhook ${SLACK_WEBHOOK}`.
 
 ### Slack bot posts with optional ephemeral messages
 You can use a Slack bot and the Slack Python SDK to issue posts. You can choose to set up ephemeral messages by including a mapping of Github user information to Slack IDs. If a change is made in a branch that is not the main source branch, the Slack posts are only visible to the committer of the change and not to everyone else in the channel. Recommended for larger teams to eliminate unnecessary noise in the channel. Ephemeral messages disappear after about 24 hours and are not stored in the Slack history.
-1. Create a Slack channel. 
+1. Create a Slack channel.
 1. For ephemeral messages, create or update a JSON user mapping of Github users to Slack IDs. Example: 
     ```
     {

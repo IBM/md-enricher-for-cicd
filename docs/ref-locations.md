@@ -1,7 +1,7 @@
 <!--
-# Copyright 2022, 2025 IBM Inc. All rights reserved
+# Copyright 2022, 2026 IBM Inc. All rights reserved
 # SPDX-License-Identifier: Apache2.0
-# Last updated: 2025-12-17
+# Last updated: 2026-12-10
 -->
 
 # Locations file

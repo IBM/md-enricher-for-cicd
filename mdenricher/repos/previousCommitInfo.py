@@ -32,7 +32,7 @@ def previousCommitInfo(details, log):
         # Otherwise, use the API, but it's possible the API could get ahead of the files that were checked out
         try:
             log.debug('Getting commits from the CLI')
-            logResponse = subprocess.check_output('git log -2 --format="%H"', shell=True)
+            logResponse = subprocess.check_output(['git', 'log', '-2', '--format=%H'])
             logResponseDecoded = logResponse.decode("utf-8")
             logLines = logResponseDecoded.split('\n')
             while "" in logLines:
@@ -89,13 +89,13 @@ def previousCommitInfo(details, log):
     # Make sure the local files are from the most recent commit
     try:
         # cloud-governance-framework/security-governed-content requires the token with the pull
-        subprocessOutput = subprocess.Popen('git pull -q https://' +
+        subprocessOutput = subprocess.Popen(['git', 'pull', '-q', 'https://' +
                                             details["token"] + '@' +
                                             details["source_github_domain"] + '/' + details["source_github_org"] + '/' +
-                                            details["source_github_repo"], shell=True, stdout=PIPE, stderr=STDOUT)
+                                            details["source_github_repo"]], stdout=PIPE, stderr=STDOUT)
 
         # solution-tutorials is not using source as the default branch, so it needs checked out again
-        subprocessOutput = subprocess.Popen('git checkout ' + details["source_github_branch"], shell=True, stdout=PIPE, stderr=STDOUT)
+        subprocessOutput = subprocess.Popen(['git', 'checkout', details["source_github_branch"]], stdout=PIPE, stderr=STDOUT)
         exitCode = parseSubprocessOutput(subprocessOutput, log)
         log.debug(exitCode)
 
@@ -215,11 +215,11 @@ def previousCommitInfo(details, log):
     # Get the author's name and the commit summary
     log.debug('Getting the author\'s name and commit summary.')
     try:
-        logResponse = subprocess.check_output('git show --format="%an" --quiet ' + current_commit_id, shell=True)
+        logResponse = subprocess.check_output(['git', 'show', '--format=%an', '--quiet', current_commit_id])
         current_commit_author = logResponse.decode("utf-8")
-        logResponse = subprocess.check_output('git show --format="%s" --quiet ' + current_commit_id, shell=True)
+        logResponse = subprocess.check_output(['git', 'show', '--format=%s', '--quiet', current_commit_id])
         current_commit_summary = logResponse.decode("utf-8")
-        logResponse = subprocess.check_output('git show --format="%ce" --quiet ' + current_commit_id, shell=True)
+        logResponse = subprocess.check_output(['git', 'show', '--format=%ce', '--quiet', current_commit_id])
         current_commit_email = logResponse.decode("utf-8")
     except Exception:
         try:
@@ -369,7 +369,7 @@ def previousCommitInfo(details, log):
 
             if (fileCount > 299):
                 try:
-                    cliCommitListBYTES = subprocess.check_output('git diff ' + previous_commit_id + ' ' + current_commit_id + ' --name-status', shell=True)
+                    cliCommitListBYTES = subprocess.check_output(['git', 'diff', previous_commit_id, current_commit_id, '--name-status'])
                     cliCommitListString = cliCommitListBYTES.decode("utf-8")
                     if '\n' in cliCommitListString:
                         cliCommitList = cliCommitListString.split('\n')
@@ -393,16 +393,16 @@ def previousCommitInfo(details, log):
                                     fileStatus = 'modified'
                                 elif cli_list[0] == 'R':
                                     fileStatus = 'renamed'
-                                    fileRenameBytes = subprocess.check_output('git diff ' + previous_commit_id + ' ' + current_commit_id +
-                                                                              ' --patch --diff-filter=R' + folderAndFile, shell=True)
+                                    fileRenameBytes = subprocess.check_output(['git', 'diff', previous_commit_id, current_commit_id,
+                                                                              '--patch', '--diff-filter=R', folderAndFile])
                                     fileNamePrevious = fileRenameBytes.decode("utf-8")
                                 else:
                                     fileStatus = 'modified'
                                 # Get file patch
                                 if folderAndFile.endswith(tuple(details["filetypes"])):
                                     try:
-                                        filePatchBytes = subprocess.check_output('git diff ' + previous_commit_id + ' ' + current_commit_id +
-                                                                                 ' --patch ' + folderAndFile, shell=True)
+                                        filePatchBytes = subprocess.check_output(['git', 'diff', previous_commit_id, current_commit_id,
+                                                                                 '--patch', folderAndFile])
                                         filePatch = filePatchBytes.decode("utf-8")
                                     except Exception:
                                         filePatch = ''

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 from subprocess import PIPE, STDOUT
+from urllib.parse import urlparse
 
 from mdenricher.cleanupEachFile.cleanupEachFile import cleanupEachFile
 # from mdenricher.cleanupEachFile.dates import dates
@@ -234,7 +235,7 @@ def main(
                     location_github_domain = location_github_list[2]
                     location_github_org = location_github_list[3]
                     location_github_repo = location_github_list[4]
-                    if 'github.com' in self.location_github_url:
+                    if urlparse(self.location_github_url).hostname == 'github.com':
                         location_github_api_prefix = 'https://api.' + location_github_domain
                         location_github_api_repos = location_github_api_prefix + '/repos/' + location_github_org + '/' + location_github_repo
                     else:
@@ -474,7 +475,7 @@ def main(
                         if os.path.isdir(self.location_dir + '/.git'):
                             os.chdir(self.location_dir)
                             try:
-                                subprocessOutput = subprocess.Popen('git add -n --all', shell=True, stdout=PIPE, stderr=STDOUT)
+                                subprocessOutput = subprocess.Popen(['git', 'add', '-n', '--all'], stdout=PIPE, stderr=STDOUT)
                                 exitCode = parseSubprocessOutput(subprocessOutput, self.log)
                             except Exception:
                                 self.log.debug('Not printing changed files list.')
@@ -482,7 +483,7 @@ def main(
                                 if exitCode > 0:
                                     self.log.debug('Not printing changed files list.')
                                 else:
-                                    status_bytes = subprocess.check_output('git status --short', shell=True)
+                                    status_bytes = subprocess.check_output(['git', 'status', '--short'])
                                     status = status_bytes.decode("utf-8")
                                     self.log.debug('\n')
                                     if ('nothing to commit' in status.lower()) or (status == '\n') or (status == ''):
@@ -827,10 +828,11 @@ def main(
             postToSlack(log, details, payload, 'start')
 
         # Set the GITHUB API variables
-        if (('github.com' in details["source_github_url"]) and (not details["builder"] == 'local')):
+        if ((urlparse(details["source_github_url"]).hostname == 'github.com') and (not details["builder"] == 'local')):
             source_github_api_prefix = 'https://api.' + details["source_github_domain"]
             source_github_api_repos = source_github_api_prefix + '/repos/' + details["source_github_org"] + '/' + details["source_github_repo"]
-        elif (('github.com' not in details["source_github_url"]) and ('None' not in str(details["source_github_url"])) and (not details["builder"] == 'local')):
+        elif ((urlparse(details["source_github_url"]).hostname != 'github.com') and ('None' not in str(details["source_github_url"])) and
+              (not details["builder"] == 'local')):
             source_github_api_prefix = 'https://' + details["source_github_domain"] + '/api/v3'
             source_github_api_repos = source_github_api_prefix + '/repos/' + details["source_github_org"] + '/' + details["source_github_repo"]
         else:
