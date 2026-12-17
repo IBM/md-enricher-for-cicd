@@ -198,7 +198,7 @@ def main(
                     location_github_domain = location_github_list[2]
                     location_github_org = location_github_list[3]
                     location_github_repo = location_github_list[4]
-                    if 'github.com' in self.location_github_url:
+                    if location_github_domain == 'github.com':
                         location_github_api_prefix = 'https://api.' + location_github_domain
                         location_github_api_repos = location_github_api_prefix + '/repos/' + location_github_org + '/' + location_github_repo
                     else:
@@ -698,10 +698,10 @@ def main(
         details.update({"build_url": build_url})
 
         # Set the GITHUB API variables
-        if (('github.com' in details["source_github_url"]) and (not details["builder"] == 'local')):
+        if ((details["source_github_domain"] == 'github.com') and (not details["builder"] == 'local')):
             source_github_api_prefix = 'https://api.' + details["source_github_domain"]
             source_github_api_repos = source_github_api_prefix + '/repos/' + details["source_github_org"] + '/' + details["source_github_repo"]
-        elif (('github.com' not in details["source_github_url"]) and ('None' not in str(details["source_github_url"])) and (not details["builder"] == 'local')):
+        elif (details["source_github_domain"] and details["source_github_domain"] != 'github.com' and details["builder"] != 'local'):
             source_github_api_prefix = 'https://' + details["source_github_domain"] + '/api/v3'
             source_github_api_repos = source_github_api_prefix + '/repos/' + details["source_github_org"] + '/' + details["source_github_repo"]
         else:
